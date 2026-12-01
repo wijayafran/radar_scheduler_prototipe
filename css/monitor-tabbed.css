@@ -1,0 +1,63 @@
+.legacy-monitor #issueDetail {
+  gap: 12px !important;
+}
+
+.legacy-monitor .legacy-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+  padding: 2px 2px 12px;
+}
+
+.legacy-monitor .app[hidden],
+.legacy-monitor .legacy-panel[hidden] {
+  display: none;
+}
+
+.legacy-monitor .legacy-panel:focus-visible {
+  outline-offset: -2px;
+}
+
+.legacy-monitor .scroll-x:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Keep the picker and tab list in place while dense panels scroll. */
+@media (min-width: 1181px) and (min-height: 780px) {
+  .legacy-monitor .app {
+    height: 100dvh;
+  }
+
+  .legacy-monitor .main,
+  .legacy-monitor #v-monitor,
+  .legacy-monitor .mon,
+  .legacy-monitor #issueDetail {
+    min-height: 0;
+  }
+
+  .legacy-monitor #v-monitor {
+    flex: 1;
+    padding-block-end: 20px;
+  }
+
+  .legacy-monitor .mon {
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .legacy-monitor .issues-col {
+    align-self: start;
+  }
+
+  .legacy-monitor .legacy-tabs {
+    flex-shrink: 0;
+  }
+
+  .legacy-monitor .legacy-panel {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+}

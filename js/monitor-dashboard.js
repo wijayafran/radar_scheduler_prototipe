@@ -19,6 +19,14 @@
   })[glyph]);
   const $ = id => document.getElementById("monitor-" + id);
   const sample = window.RadarMonitorSample;
+  // Historical sample indicators and tracked terms from the five As-Is captures.
+  const operations = {
+    "bsd-flood": { status: "Watch", tone: "watch", virality: 46, stage: "Decaying", terms: ["banjir BSD", "#BanjirBSD", "BSD City banjir", "drainase BSD"] },
+    "bsd-toll": { status: "Escalate", tone: "negative", virality: 72, stage: "Accelerating", terms: ["macet tol BSD", "gerbang tol BSD"] },
+    "brand-accounts": { status: "Calm", tone: "positive", virality: 22, stage: "Emerging", terms: [] },
+    "nava-price": { status: "Calm", tone: "positive", virality: 18, stage: "Emerging", terms: ["harga Nava Park", "Nava Park cicilan"] },
+    "competitor-launch": { status: "Calm", tone: "positive", virality: 31, stage: "Peaking", terms: ["launching cluster Serpong", "promo rumah Tangerang"] },
+  };
 
   function summarize(rows) {
     const counts = { positive: 0, neutral: 0, negative: 0, unlabelled: 0 };
@@ -43,9 +51,16 @@
 
   const defaultState = { period: "7", platform: "", topic: "", trend: "impressions", overlay: false, impact: "social" };
   const state = { ...defaultState };
-  let recovery = () => location.reload();
+  const feedback = createFeedback({
+    panel: $("state"), heading: $("state-title"), description: $("state-copy"),
+    button: $("state-action"), status: $("announcement"),
+  });
+  const topicPages = createPagination($("topic-pages"), { pageSize: 5, render: renderTopicRows });
+  const sampleSections = document.querySelectorAll("[data-sample-content]");
   let exportRows = [];
   let trendDays = [];
+  let dailyPreview = null;
+  let detailTrigger = null;
 
   $("theme").addEventListener("click", () => {
     const dark = document.documentElement.dataset.theme !== "dark";
@@ -53,19 +68,21 @@
     $("theme").setAttribute("aria-pressed", String(dark));
     $("theme").textContent = dark ? "Light mode" : "Dark mode";
     drawTrend();
+    drawDailyPreview();
   });
-  $("state-action").addEventListener("click", () => recovery());
+  $("detail-close").addEventListener("click", () => $("detail").close());
+  $("detail").addEventListener("close", () => {
+    if (detailTrigger?.isConnected) detailTrigger.focus({ preventScroll: true });
+    else if (detailTrigger) $("tab-content").focus({ preventScroll: true });
+    detailTrigger = null;
+  });
 
   function displayState(title, copy, action, onAction) {
-    $("state").hidden = false;
-    $("results").hidden = true;
+    exportRows = [];
+    trendDays = [];
+    for (const section of sampleSections) section.hidden = true;
     $("export").disabled = true;
-    $("state-title").textContent = title;
-    $("state-copy").textContent = copy;
-    $("state-action").hidden = !action;
-    $("state-action").textContent = action ?? "";
-    recovery = onAction;
-    $("announcement").textContent = title + ". " + copy;
+    feedback.show({ title, detail: copy, action, onAction });
   }
 
   function reset() {
@@ -107,6 +124,139 @@
       && (!state.platform || state.platform.startsWith("lane:") || row.source === state.platform));
   }
 
+  function updateContext(issue, dateRange) {
+    $("window").textContent = [issue.name, dateRange, $("platform").selectedOptions[0].text, state.topic || "All topics"].join(" · ");
+  }
+
+  function renderOverview(issue, rows) {
+    const captured = operations[issue.id];
+    $("overview-name").textContent = issue.name;
+    $("overview-status").textContent = captured ? "Sample status · " + captured.status : "Sample status unavailable";
+    $("overview-status").className = "md-tone" + (captured ? " md-tone-" + captured.tone : "");
+    $("overview-virality").textContent = captured ? captured.virality + " / 100" : "Unavailable";
+    $("overview-stage").textContent = captured?.stage ?? "Unavailable";
+    $("overview-terms").innerHTML = captured?.terms.length
+      ? `<ul class="md-overview-terms">${captured.terms.map(term => `<li>${escape(term)}</li>`).join("")}</ul>`
+      : `<p class="md-count-text">${captured ? "No keywords in the capture. This issue tracks accounts." : "Tracked terms are unavailable."}</p>`;
+
+    if (!rows?.length) {
+      $("coverage").innerHTML = `<p class="md-inline-state">${rows ? "No sources in this sample selection." : "Coverage requires a valid date range."}</p>`;
+      return;
+    }
+    const lanes = [
+      ["social", "Social platforms", sample.sources.social],
+      ["news", "Media publishers", sample.sources.news],
+    ];
+    $("coverage").innerHTML = `<dl class="md-coverage-list">${lanes.map(([lane, label, order]) => {
+      const sources = new Set(rows.filter(row => row.lane === lane).map(row => row.source));
+      const names = order.filter(source => sources.has(source)).map(sourceName);
+      return `<div><dt>${label} <strong>${sources.size}</strong></dt><dd>${names.length ? escape(names.join(", ")) : "None in this selection"}</dd></div>`;
+    }).join("")}</dl>`;
+  }
+
+  function overviewCard(section, label, value, detail) {
+    const card = createSummaryCard({
+      label, value, detail,
+      onActivate: () => tabControls.select($("tab-" + section), true),
+    });
+    card.dataset.summary = section;
+    return card;
+  }
+
+  function overviewContentCard(ranked) {
+    const lead = ranked[0];
+    const detail = !lead ? "No ranked items in this selection" : "Ranked · " + sourceName(lead.source) + " · " +
+      (state.impact === "news" ? "sample tone " + signed(lead.tone) : format(lead.engagement) + " sample interactions");
+    return overviewCard("content", "Content", format(ranked.length), detail);
+  }
+
+  function renderExecutive(totals, topics, ranked, daily) {
+    const topTopic = topics[0];
+    $("overview-cards").replaceChildren(
+      overviewCard("sentiment", "Sentiment", signed(totals?.score ?? null),
+        totals?.labelled ? "Net sentiment · " + format(totals.labelled) + " labelled" : "Net sentiment unavailable"),
+      overviewCard("performance", "Performance", format(totals?.total ?? null), "Sample content items"),
+      overviewCard("keywords", "Keywords", format(topics.length),
+        topTopic ? "Top: " + topTopic.topic + " · " + format(topTopic.total) + " items" : "No topics in this selection"),
+      overviewContentCard(ranked),
+    );
+
+    $("preview-sentiment").innerHTML = totals?.labelled ? `
+      <div class="md-stack md-preview-stack" aria-hidden="true">${composition(totals.counts, moods, totals.labelled)}</div>
+      <div class="md-preview-ratio">${ratio(totals)}</div>` : '<p class="md-inline-state">No labelled sample content.</p>';
+
+    renderDailyPreview(totals, daily);
+  }
+
+  function renderDailyPreview(totals, daily) {
+    const summary = $("daily-preview-summary");
+    const empty = $("daily-preview-empty");
+    const data = $("daily-preview-data");
+    dailyPreview = null;
+    summary.innerHTML = `<div><dt>Total content</dt><dd>${format(totals?.total ?? null)}</dd></div>`;
+    data.hidden = !totals?.total;
+    empty.hidden = !data.hidden;
+    if (data.hidden) {
+      empty.textContent = totals ? "No sample content trend for this selection." : "Choose a valid date range to see daily sample content.";
+      return;
+    }
+
+    const peak = Math.max(...daily.map(day => day.total));
+    const peakDays = daily.filter(day => day.total === peak);
+    dailyPreview = { daily, peak };
+    const tie = peakDays.length > 1 ? " · " + format(peakDays.length) + " days tied" : "";
+    summary.insertAdjacentHTML("beforeend", `<div><dt>Peak day</dt><dd>${dayLabel(peakDays[0].date)} · ${format(peak)} items${tie}</dd></div>`);
+
+    $("daily-preview-points").innerHTML = daily.map(day => `
+      <span class="md-daily-point"><span class="md-daily-tooltip">${dayLabel(day.date)} · ${format(day.total)} items</span></span>`).join("");
+    $("daily-preview-axis").innerHTML = `<span>${dayLabel(daily[0].date)}</span>
+      ${daily.length > 1 ? `<span>${dayLabel(daily.at(-1).date)}</span>` : ""}`;
+    $("daily-preview-values").innerHTML = daily.map(day => `
+      <div><dt><time datetime="${day.date}">${dayLabel(day.date)}</time></dt><dd>${format(day.total)}</dd></div>`).join("");
+    drawDailyPreview();
+  }
+
+  function drawDailyPreview() {
+    const canvas = $("daily-preview-chart");
+    const width = canvas.clientWidth, height = canvas.clientHeight;
+    if (!dailyPreview || !width || !height) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const { daily, peak } = dailyPreview;
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * scale);
+    canvas.height = Math.round(height * scale);
+    ctx.scale(scale, scale);
+    const styles = getComputedStyle(canvas);
+    const accent = styles.getPropertyValue("--accent").trim();
+    const bottom = height - 3;
+    const points = daily.map((day, i) => [
+      (i + .5) * width / daily.length,
+      bottom - day.total / peak * (bottom - 6),
+    ]);
+
+    ctx.beginPath();
+    ctx.moveTo(points[0][0], bottom);
+    points.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(points.at(-1)[0], bottom);
+    ctx.closePath();
+    ctx.fillStyle = styles.getPropertyValue("--accent-bg").trim();
+    ctx.fill();
+
+    ctx.beginPath();
+    points.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 1.75;
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.fillStyle = accent;
+    points.forEach(([x, y], i) => {
+      ctx.beginPath();
+      ctx.arc(x, y, daily[i].total === peak ? 3.1 : 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
   function render() {
     const issue = currentIssue();
     $("original").href = "./" + issue.original;
@@ -115,7 +265,9 @@
     for (const id of ["start", "end"]) $(id).setAttribute("aria-invalid", String(invalid));
     $("date-help").textContent = invalid ? "Choose dates in the sample window, 16–29 Nov 2026, with the start before or on the end." : "";
     if (invalid) {
-      $("window").textContent = issue.name;
+      updateContext(issue, "Invalid date range");
+      renderOverview(issue, null);
+      renderExecutive(null, [], [], []);
       displayState("Choose a valid date range", $("date-help").textContent, "Reset filters", resetFromState);
       return;
     }
@@ -123,9 +275,11 @@
     const candidates = matchingRows();
     const days = sample.days.filter(date => date >= state.start && date <= state.end);
     const span = state.start === state.end ? dateLabel(state.start) : dayLabel(state.start) + " – " + dateLabel(state.end);
-    $("window").textContent = issue.name + " · " + span + (state.topic ? " · " + state.topic : "");
+    updateContext(issue, span);
     const rows = candidates.filter(row => days.includes(row.date));
+    renderOverview(issue, rows);
     if (!rows.length) {
+      renderExecutive(summarize(rows), [], [], []);
       const hasIssueRows = sample.records.some(row => row.issue === state.issue);
       displayState("No sample content", hasIssueRows
         ? "Change the date, platform, or topic to see available sample content."
@@ -138,19 +292,23 @@
     const previousDays = previousStart >= 0 ? sample.days.slice(previousStart, previousStart + days.length) : [];
     const previous = previousDays.length ? summarize(candidates.filter(row => previousDays.includes(row.date))) : null;
     const totals = summarize(rows);
+    const daily = days.map(date => ({ date, ...summarize(rows.filter(row => row.date === date)) }));
+    const topics = topicGroups(rows);
+    const ranked = rankImpact(rows);
     exportRows = rows;
     $("export").disabled = false;
-    $("state").hidden = true;
-    $("results").hidden = false;
+    for (const section of sampleSections) section.hidden = false;
 
     renderKpis(totals, previous);
+    renderSentimentScore(totals, previous);
     renderDistribution(totals);
     renderPlatforms(rows);
-    renderTrend(days.map(date => ({ date, ...summarize(rows.filter(row => row.date === date)) })));
+    renderTrend(daily);
     renderEngagement(totals);
-    renderTopics(rows);
-    renderImpact(rows);
-    $("announcement").textContent = format(rows.length) + " sample records for " + issue.name + ".";
+    renderTopics(topics);
+    renderImpact(ranked);
+    renderExecutive(totals, topics, ranked, daily);
+    feedback.clear(format(rows.length) + " sample records for " + issue.name + ".");
   }
 
   function comparison(current, previous, key) {
@@ -167,16 +325,22 @@
       ["total", "Total Content", "Social posts and media articles"],
       ["impressions", "Total Impressions", "Simulated views on social posts"],
       ["engagement", "Total Engagement", "Likes, comments, shares and saves"],
-      ["score", "Net Sentiment Score", "(Positive − negative) ÷ labelled × 100"],
     ];
     $("kpis").innerHTML = metrics.map(([key, label, detail]) => `
       <div class="md-kpi" data-metric="${key}">
         <dt>${label}</dt>
-        <dd><strong>${key === "score" ? signed(totals.score) : format(totals[key])}</strong>
+        <dd><strong>${format(totals[key])}</strong>
           <span class="md-compare">${comparison(totals, previous, key)}</span>
           <small>${detail}</small>
         </dd>
       </div>`).join("");
+  }
+
+  function renderSentimentScore(totals, previous) {
+    $("score-summary").innerHTML = `<dl class="md-score" data-metric="score">
+      <dt>Net Sentiment Score</dt><dd><strong>${signed(totals.score)}</strong>
+      <span class="md-compare">${comparison(totals, previous, "score")}</span></dd></dl>
+      <p>(Positive − negative) ÷ labelled × 100</p>`;
   }
 
   function legend(keys) {
@@ -345,11 +509,14 @@
     return moods.find(key => stats.counts[key] > stats.labelled / 2) ?? (stats.labelled ? "mixed" : "unlabelled");
   }
 
-  function renderTopics(rows) {
-    const groups = currentIssue().topics
+  function topicGroups(rows) {
+    return currentIssue().topics
       .map(topic => ({ topic, ...summarize(rows.filter(row => row.topic === topic)) }))
       .filter(group => group.total > 0)
       .sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic));
+  }
+
+  function renderTopics(groups) {
     $("cloud").innerHTML = `<div class="md-cloud">${groups.map(group => {
       const mood = majority(group);
       const meaning = moods.includes(mood) ? "majority " + mood : mood;
@@ -360,6 +527,10 @@
     }).join("")}</div>
     <ul class="md-legend md-cloud-legend">${[...moods, "mixed", "unlabelled"].map(key =>
       `<li><i class="md-dot md-${key}"></i>${moods.includes(key) ? "Majority " + key : capital(key)}</li>`).join("")}</ul>`;
+    topicPages.setItems(groups);
+  }
+
+  function renderTopicRows(groups) {
     $("topic-table").innerHTML = `<table class="md-table md-topic-table">
       <thead><tr><th scope="col">Topic / keyword</th><th scope="col">Content</th><th scope="col">Impressions</th>
         <th scope="col">Engagement</th><th scope="col">Sentiment ratio</th></tr></thead>
@@ -373,12 +544,11 @@
     </table>`;
   }
 
-  function renderImpact(rows) {
-    const lane = laneForPlatform();
+  function rankImpact(rows) {
     const news = state.impact === "news";
     const key = news ? "tone" : "engagement";
     const seen = new Set();
-    const ranked = rows.filter(row => row.lane === state.impact && row[key] !== null)
+    return rows.filter(row => row.lane === state.impact && row[key] !== null)
       .sort((a, b) => (news ? a[key] - b[key] : b[key] - a[key]) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
       .filter(row => {
         const identity = row.source + "::" + row.title;
@@ -386,7 +556,11 @@
         seen.add(identity);
         return true;
       }).slice(0, 5);
+  }
 
+  function renderImpact(ranked) {
+    const lane = laneForPlatform();
+    const news = state.impact === "news";
     $("ranking").textContent = news ? "Fictional articles ranked by most negative sample tone." : "Fictional posts ranked by sample interactions.";
     syncButtons("impact", lane);
     $("impact").innerHTML = ranked.length ? `<ul class="md-impact-list">${ranked.map(row => `
@@ -398,14 +572,30 @@
         ${news ? "" : `<ul class="md-post-reactions" aria-label="Sample interactions">${reactions.map(type =>
           `<li>${capital(type)} <strong>${format(row.interactions[type])}</strong></li>`).join("")}</ul>`}
         <div class="md-post-foot"><span>${news ? "Sample tone " + signed(row.tone) : format(row.engagement) + " interactions"}</span>
-          <details><summary>Sample details</summary><dl class="md-post-details">
-            <div><dt>Sample record</dt><dd>${escape(row.id)}</dd></div>
-            <div><dt>Topic</dt><dd>${escape(row.topic)}</dd></div>
-            <div><dt>Date</dt><dd>${dateLabel(row.date)}</dd></div>
-            ${news ? "" : `<div><dt>Impressions</dt><dd>${format(row.impressions)}</dd></div>
-              ${reactions.map(type => `<div><dt>${capital(type)}</dt><dd>${format(row.interactions[type])}</dd></div>`).join("")}`}
-          </dl></details></div>
+          <button class="md-link" type="button" data-content-id="${escape(row.id)}" aria-haspopup="dialog">Sample details</button></div>
       </li>`).join("")}</ul>` : '<p class="md-inline-state">No rankable sample content for these filters.</p>';
+  }
+
+  function openContentDetails(button) {
+    const row = exportRows.find(item => item.id === button.dataset.contentId);
+    const drawer = $("detail");
+    if (!row || drawer.open) return;
+    const facts = [
+      ["Source", sourceName(row.source)], ["Account", row.account], ["Date", dateLabel(row.date)],
+      ["Sentiment", capital(row.sentiment)], ["Topic", row.topic], ["Sample record", row.id],
+    ];
+    if (row.interactions) {
+      facts.push(["Sample impressions", format(row.impressions)], ...reactions.map(type =>
+        [capital(type), format(row.interactions[type])]));
+    } else {
+      facts.push(["Sample tone", signed(row.tone)]);
+    }
+    $("detail-body").innerHTML = `<p class="md-detail-scope">${escape($("window").textContent)}</p>
+      <p class="md-detail-excerpt">${escape(row.title)}.</p>
+      <dl class="md-post-details">${facts.map(([label, value]) =>
+        `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>`;
+    detailTrigger = button;
+    drawer.showModal();
   }
 
   function syncButtons(kind, lane = "all") {
@@ -496,10 +686,22 @@
     }
     if (button.dataset.impact) {
       state.impact = button.dataset.impact;
-      renderImpact(exportRows);
+      const ranked = rankImpact(exportRows);
+      renderImpact(ranked);
+      $("overview-cards").querySelector('[data-summary="content"]').replaceWith(overviewContentCard(ranked));
     }
+    if (button.dataset.contentId) openContentDetails(button);
   });
   new ResizeObserver(drawTrend).observe($("chart").parentElement);
+  new ResizeObserver(drawDailyPreview).observe($("daily-preview-plot"));
+  const tabControls = createTabs($("tabs"), panel => {
+    panel.prepend($("state"));
+    if (panel === $("panel-performance")) drawTrend();
+    if (panel === $("panel-overview")) drawDailyPreview();
+  });
+  $("view-performance").addEventListener("click", () => tabControls.select($("tab-performance"), true));
   $("filters").hidden = false;
+  $("tabs").hidden = false;
+  $("results").hidden = false;
   reset();
 })();

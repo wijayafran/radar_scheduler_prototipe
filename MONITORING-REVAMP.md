@@ -1,6 +1,6 @@
 # RADAR Monitoring Analytics — UI Proposal
 
-[Open Monitoring Analytics](monitor-dashboard.html) to review the static prototype. All records, headlines, accounts and figures shown in this dashboard are synthetic. Platform names identify sample categories. The page runs locally in the browser and makes no provider requests.
+[Open Monitoring Analytics](monitor-dashboard.html) or choose **Monitor UI Review** beside **Monitor** in the static demo navigation. All records, headlines, accounts and figures shown in this dashboard are synthetic. Platform names identify sample categories. The page runs locally in the browser and makes no provider requests.
 
 ## What the prototype demonstrates
 
@@ -8,6 +8,7 @@
 - A KPI summary, sentiment distribution, and comparisons by platform and publisher. Daily content and simulated impressions can be viewed alongside a sentiment trend and a daily values table.
 - An engagement breakdown, a topic table and a keyword cloud whose word sizes reflect content counts. The high-impact panel opens details for fictional posts and articles.
 - RADAR’s existing navigation and theme, with keyboard access to key controls, light and dark modes, and layouts for desktop, tablet and mobile.
+- Five same-page Monitor tabs. Overview shows historical sample status and source coverage, Sentiment shows score and distribution, Performance shows trends and engagement, Keywords provides a paginated topic table, and Content opens a details drawer. All tabs share the current issue and filters.
 
 ## Sample metric definitions
 
@@ -17,7 +18,7 @@ Impressions are simulated, non-unique views on social posts. Sample engagement a
 
 ## Proposed design for review
 
-The suggested placement is **Monitor → Overview and Analytics**. Overview would show the selected issue and its status. Analytics would show the metrics and allow users to open a linked **Content Details** view while retaining their filters. This page demonstrates the analytics portion with inline details. The proposed navigation and linked view are pending review.
+The proposed Monitor opens on **Overview**, with four summary cards that open **Sentiment**, **Performance**, **Keywords**, and **Content**. The sentiment mix and daily content previews use the same filtered records as the full tabs. Overview also shows captured sample indicators and labels collection, scheduling and live refresh as unavailable. Content details retain the active tab and filters and return keyboard focus to the selected item.
 
 **Reports** remains the destination for generated briefs. Generating a point-in-time report from a Monitor selection is a separate proposal. Keep tracked terms in issue configuration and use analysis topics as filters.
 

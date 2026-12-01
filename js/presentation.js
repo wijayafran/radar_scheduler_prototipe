@@ -10,6 +10,32 @@ function navigate(page) {
   location.href = './' + page + '.html' + (reviewAnchors[page] || '');
 }
 
+// Add the review routes alongside the captured Monitor link.
+document.querySelectorAll('nav > a[data-v="monitor"][href="./monitor.html"]').forEach(monitor => {
+  const review = document.createElement('a');
+  review.href = './monitor-dashboard.html';
+  review.dataset.monitorReview = '';
+  review.textContent = 'Monitor UI Review';
+  const layout = document.createElement('a');
+  layout.href = './monitor-tabbed.html';
+  layout.dataset.monitorLayout = '';
+  layout.textContent = 'Monitor Layout Review';
+  if (document.body.classList.contains('legacy-monitor')) {
+    monitor.removeAttribute('aria-current');
+    layout.setAttribute('aria-current', 'page');
+  }
+  monitor.after(review, layout);
+});
+
+// The tabbed review mounts its drawer after assembling the captured page.
+const capturedMonitor = find('#v-monitor')?.closest('.app');
+if (capturedMonitor?.querySelector('#addCol') && !document.body.classList.contains('legacy-monitor')) {
+  const collector = document.createElement('script');
+  collector.src = './js/monitor-collector-review.js';
+  collector.addEventListener('load', () => attachCollectorReview(capturedMonitor), { once: true });
+  document.head.append(collector);
+}
+
 function showReportPage(page) {
   const language = find('#rLang').value;
   const pages = window.RADAR_REPORT_DISPLAY[language].pages;
