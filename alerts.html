@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Alert &amp; Sentiment Notifications · RADAR</title>
+  <link rel="stylesheet" href="./assets/h/49beae011f1400dd.css">
+  <link rel="stylesheet" href="./css/workspace.css">
+  <link rel="stylesheet" href="./css/workspace-settings.css">
+  <script defer src="./js/workspace-navigation.js"></script>
+</head>
+<body class="workspace-settings">
+  <div class="app">
+    <aside class="rail" aria-label="Workspace">
+      <div class="rail-brand">
+        <img class="rail-edm" src="./assets/h/9632587cbbc0998a.png" alt="Enterprise Data Management">
+        <span class="rail-div" aria-hidden="true"></span>
+        <img class="rail-logo" src="./assets/h/a5e1f6f12a19b6cf.png" alt="RADAR">
+      </div>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="./settings.html">API &amp; NLP Config</a>
+        <a href="./alerts.html" aria-current="page">Alert &amp; Notification</a>
+        <a href="./users.html">Users Management</a>
+        <a href="./profile.html">Profile</a>
+      </nav>
+      <a class="rail-foot" href="./profile.html">Profile</a>
+    </aside>
+    <main class="main">
+      <header class="top">
+        <div class="top-in">
+          <h1>Alert &amp; Sentiment Notifications</h1>
+          <div class="top-actions">
+            <a class="avatar me" href="./profile.html" aria-label="Your profile">DP</a>
+          </div>
+        </div>
+        <nav class="mobile-nav" aria-label="Main navigation">
+          <a href="./settings.html">API &amp; NLP Config</a>
+          <a href="./alerts.html" aria-current="page">Alert &amp; Notification</a>
+          <a href="./users.html">Users Management</a>
+          <a href="./profile.html">Profile</a>
+        </nav>
+      </header>
+      <div class="view" id="v-alert-settings">
+        <p class="settings-sample"><span class="pill p-cap">Sample Mode</span> Rule edits are local drafts. Save, simulation and delivery are unavailable.</p>
+        <div class="settings-alert-grid">
+          <section class="card settings-panel settings-alert-negative" aria-labelledby="negative-heading">
+            <h2 id="negative-heading">Negative Sentiment Alert Trigger</h2>
+            <label class="settings-check"><input type="checkbox"> Aktifkan alert sentimen negatif</label>
+            <div class="settings-fields settings-field-pair">
+              <label>Ambang sentimen negatif (%) <input type="number" min="0" max="100" placeholder="0–100"></label>
+              <label>Volume mention minimum <input type="number" min="0" placeholder="Jumlah mention"></label>
+              <label>Jendela evaluasi
+                <select><option value="">Pilih durasi</option><option>15 menit</option><option>1 jam</option><option>24 jam</option></select>
+              </label>
+              <label>Ambang viralitas minimum per posting <input type="number" min="0" placeholder="Nilai minimum"></label>
+              <label>Jeda antar notifikasi
+                <select><option value="">Pilih durasi</option><option>30 menit</option><option>1 jam</option><option>24 jam</option></select>
+              </label>
+            </div>
+            <fieldset class="settings-channels">
+              <legend>Kanal pengiriman alert negatif</legend>
+              <label class="settings-check"><input type="checkbox"> Email</label>
+              <label class="settings-check"><input type="checkbox"> Slack</label>
+              <label class="settings-check"><input type="checkbox"> Microsoft Teams</label>
+            </fieldset>
+            <div class="settings-actions">
+              <button class="btn" type="button" disabled>Simulasi Alert Negatif</button>
+              <button class="btn btn-primary" type="button" disabled>Simpan Rule Negatif</button>
+            </div>
+          </section>
+          <section class="card settings-panel settings-alert-positive" aria-labelledby="positive-heading">
+            <h2 id="positive-heading">Positive Sentiment Notification</h2>
+            <label class="settings-check"><input type="checkbox"> Aktifkan notifikasi sentimen positif</label>
+            <div class="settings-fields settings-field-pair">
+              <label>Mode pemicu
+                <select><option value="">Pilih mode</option><option>Sentimen positif</option><option>Engagement</option></select>
+              </label>
+              <label>Engagement minimum <input type="number" min="0" placeholder="Jumlah interaksi"></label>
+              <label>Frekuensi notifikasi
+                <select><option value="">Pilih frekuensi</option><option>Per pemicu</option><option>Harian</option><option>Mingguan</option></select>
+              </label>
+              <label>Cakupan topik/kata kunci <input type="text" placeholder="Topik atau kata kunci" autocomplete="off"></label>
+            </div>
+            <fieldset class="settings-channels">
+              <legend>Kanal pengiriman notifikasi positif</legend>
+              <label class="settings-check"><input type="checkbox"> Email</label>
+              <label class="settings-check"><input type="checkbox"> Slack</label>
+              <label class="settings-check"><input type="checkbox"> Microsoft Teams</label>
+            </fieldset>
+            <div class="settings-actions">
+              <button class="btn" type="button" disabled>Simulasi Notifikasi Positif</button>
+              <button class="btn btn-primary" type="button" disabled>Simpan Rule Positif</button>
+            </div>
+          </section>
+        </div>
+        <section class="card settings-panel" aria-labelledby="alert-history-heading">
+          <h2 id="alert-history-heading">Riwayat Triggered Alerts &amp; Positive Sentiment Notifications</h2>
+          <p class="hint">Delivery history is unavailable in this capture.</p>
+          <a class="settings-history-link" href="./monitor-tabbed.html?view=alerts#legacy-operations">View captured Operations</a>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -10,22 +10,18 @@ function navigate(page) {
   location.href = './' + page + '.html' + (reviewAnchors[page] || '');
 }
 
-// Add the review routes alongside the captured Monitor link.
-document.querySelectorAll('nav > a[data-v="monitor"][href="./monitor.html"]').forEach(monitor => {
-  const review = document.createElement('a');
-  review.href = './monitor-dashboard.html';
-  review.dataset.monitorReview = '';
-  review.textContent = 'Monitor UI Review';
-  const layout = document.createElement('a');
-  layout.href = './monitor-tabbed.html';
-  layout.dataset.monitorLayout = '';
-  layout.textContent = 'Monitor Layout Review';
-  if (document.body.classList.contains('legacy-monitor')) {
-    monitor.removeAttribute('aria-current');
-    layout.setAttribute('aria-current', 'page');
-  }
-  monitor.after(review, layout);
-});
+// Captured workspaces use the same navigation as the static review routes.
+if (find(".app .rail .nav")) {
+  const navigation = document.createElement("script");
+  navigation.src = "./js/workspace-navigation.js";
+  document.head.append(navigation);
+}
+
+if (!document.body.classList.contains("legacy-monitor") && find("#v-monitor, #v-research, #v-settings, #v-users, #v-costs")) {
+  const preview = document.createElement("script");
+  preview.src = "./js/workspace-preview.js";
+  document.head.append(preview);
+}
 
 // The tabbed review mounts its drawer after assembling the captured page.
 const capturedMonitor = find('#v-monitor')?.closest('.app');

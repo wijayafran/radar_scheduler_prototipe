@@ -44,39 +44,17 @@
 .md-rail-profile:hover { color: #fff; }
 
 .md-view { gap: 12px; padding-block: 14px 26px; }
-.md-controls { display: grid; gap: 6px; min-width: 0; background: var(--bg); }
-.md-context { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 12px; align-items: center; }
-.md-context p { color: var(--muted); font-size: 12px; }
+.md-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
 .md-link {
   border: 0; padding: 0; background: transparent; color: var(--accent); text-align: left;
   font-size: 12px; font-weight: 650; text-underline-offset: 3px; text-decoration: underline;
 }
-.md-context a, .md-panel-head a { padding-block: 5px; }
+.md-section-head a, .md-panel-head a { padding-block: 4px; }
 .md-link:hover { color: var(--fg); }
-
-.md-filters {
-  display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr auto; align-items: end; gap: 10px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--md-radius); padding: 12px 14px;
-}
-.md-field { display: grid; min-width: 0; gap: 5px; font-size: 12px; font-weight: 620; color: var(--fg-2); }
-.md-field select, .md-field input {
-  width: 100%; min-width: 0; min-height: 38px; border: 1px solid var(--line-2);
-  border-radius: 7px; background: var(--surface); color: var(--fg); font-size: 13px; font-weight: 500;
-}
-.md-field select { padding: 7px 9px; text-overflow: ellipsis; }
-.md-field input { padding: 7px 8px; }
-.md-field [aria-invalid="true"] { border-color: var(--crit); }
-.md-filter-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.md-filter-actions .btn { height: 38px; padding-inline: 10px; font-size: 12px; }
+.md-section, .md-section-content, .md-results { display: grid; gap: 12px; min-width: 0; }
+.md-results { gap: 22px; }
 .md-export { background: var(--accent-bg); color: var(--accent); }
-.md-export:disabled { opacity: .55; cursor: default; }
-.md-custom { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 9px; }
-.md-custom .md-field { flex: 0 1 158px; }
-#monitor-date-help { color: var(--crit); font-size: 12px; align-self: center; }
-#monitor-date-help:empty { display: none; }
 
-.md-tab-panel, .md-tab-content { display: grid; gap: 12px; min-width: 0; }
-.md-tab-panel:focus-visible { outline-offset: 3px; }
 .md-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .md-kpi, .md-panel, .md-state {
   min-width: 0; border: 1px solid var(--line); border-radius: var(--md-radius); background: var(--surface);
@@ -95,7 +73,7 @@
 }
 .md-grid { display: grid; gap: 14px; }
 .md-executive { display: grid; gap: 9px; }
-.md-executive > h2 { font-size: 16px; line-height: 1.25; }
+.md-executive > h3 { font-size: 15px; line-height: 1.25; }
 .md-summary-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 .md-preview-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .md-preview { padding: 11px 13px; }
@@ -132,7 +110,7 @@
 .md-keywords-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: start; }
 .md-panel { padding: 16px; }
 .md-panel-head { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: flex-start; gap: 7px 12px; margin-bottom: 10px; }
-.md-panel-head h2 { font-size: 15px; line-height: 1.25; font-weight: 680; letter-spacing: -.012em; scroll-margin-top: 130px; }
+.md-panel-head h2 { font-size: 15px; line-height: 1.25; font-weight: 680; letter-spacing: -.012em; }
 .md-panel-head p, .md-count, .md-inline-state { color: var(--muted); line-height: 1.45; font-size: 12px; }
 .md-panel-head p { margin-top: 3px; }
 .md-overview-head { align-items: center; }
@@ -262,7 +240,7 @@
 .md-impact-list > li { display: grid; gap: 5px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
 .md-post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 7px; font-size: 11px; }
 .md-post-meta time { color: var(--muted); }
-.md-source-tag, .md-tone { padding: 1px 5px; border-radius: 4px; background: var(--surface-3); font-size: 10px; font-weight: 650; }
+.md-source-tag, .md-tone { padding: 1px 5px; border-radius: 4px; background: var(--surface-3); font-size: 11px; font-weight: 650; }
 .md-tone { color: var(--fg-2); }
 .md-tone-positive { color: var(--good); background: var(--good-bg); }
 .md-tone-negative { color: var(--crit); background: var(--crit-bg); }
@@ -298,16 +276,7 @@ html:has(.md-detail-drawer[open]) { overflow: hidden; }
 .md-state p:not(:empty) { margin: 6px 0 10px; }
 .md-inline-state { padding: 8px 0; }
 
-@media (min-width: 1181px) and (min-height: 760px) {
-  .md-controls { position: sticky; top: calc(64px + env(safe-area-inset-top, 0px)); z-index: 4; }
-}
-@media (min-width: 901px) and (max-width: 1160px) {
-  .md-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .md-filter-actions { grid-column: 1 / -1; }
-}
 @media (max-width: 900px) {
-  .md-filters { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .md-filter-actions { grid-column: 1 / -1; }
   .md-distribution { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .md-distribution .md-breakdown-list { width: 100%; }
 }
@@ -315,7 +284,6 @@ html:has(.md-detail-drawer[open]) { overflow: hidden; }
   .md-top .top-in { flex-wrap: wrap; gap: 6px; }
   .md-top .top-actions { margin-left: 0; justify-content: flex-start; }
   .md-view { gap: 9px; padding-block-start: 12px; }
-  .md-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 8px; }
   .md-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .md-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .md-daily-head .md-link, .md-daily-values summary { min-height: 36px; }
@@ -324,7 +292,7 @@ html:has(.md-detail-drawer[open]) { overflow: hidden; }
   .md-kpi, .md-panel { padding: 12px; }
   .md-distribution { grid-template-columns: minmax(0, 112px) minmax(0, 1fr); }
   .md-ring strong { font-size: 22px; }
-  .md-field select, .md-field input, .md-filter-actions .btn, .md-theme { min-height: 40px; }
+  .md-theme { min-height: 40px; }
   .md-segment button, .md-word { min-height: 38px; }
   .md-post-foot .md-link, .md-detail-head .btn { min-height: 44px; }
   .md-chart canvas { height: 173px; }

@@ -1,0 +1,196 @@
+.workspace-settings .view { gap: 16px; }
+.workspace-settings .top-in { min-width: 0; }
+.settings-sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 9px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.settings-sample .pill { flex: none; }
+
+.settings-providers,
+.settings-alert-grid,
+.settings-field-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.settings-providers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#v-settings .settings-provider + .settings-provider,
+#v-settings #workspace-config-preview + #entCard { margin-top: 0; }
+.news-currency a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding-inline: 11px;
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  text-decoration: none;
+}
+.news-currency a[aria-current="true"] {
+  background: var(--surface);
+  color: var(--fg);
+}
+#v-news-settings :is(#newsSync, #newsCaps, #syncInterval, #syncNow, #syncStatus, #keepSel) { scroll-margin-top: 168px; }
+.settings-provider,
+.settings-panel {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px 18px;
+}
+.settings-provider { gap: 8px; grid-template-rows: auto 1fr auto; padding: 14px; }
+.settings-provider header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+.settings-provider header .pill { flex: none; }
+.settings-provider h2 { font-size: 14px; line-height: 1.35; text-wrap: balance; }
+.settings-provider p,
+.settings-user-summary p,
+.settings-profile-email {
+  margin: 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.settings-provider .settings-provider-meta {
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+#workspace-config-preview { width: 50%; }
+.settings-config-fields { display: grid; gap: 10px; }
+.settings-panel h2 { font-size: 16px; line-height: 1.4; }
+.settings-panel > .hint { margin: 0; color: var(--muted); }
+.settings-fields label {
+  display: grid;
+  align-content: end;
+  gap: 5px;
+  min-width: 0;
+  color: var(--fg-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+.settings-fields :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--fg);
+  font-weight: 400;
+}
+.settings-fields input::placeholder,
+.settings-fields :disabled { color: var(--muted); opacity: 1; }
+.settings-config-fields :is(input, select) { min-height: 38px; }
+.settings-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.workspace-settings :is(.settings-panel, .settings-account-roster) .btn:disabled {
+  min-height: 36px;
+  height: auto;
+  padding-block: 6px;
+  border-color: var(--line-2);
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: default;
+  opacity: 1;
+  white-space: normal;
+}
+.workspace-settings .settings-panel .btn-primary:disabled {
+  background: var(--accent-bg);
+  color: var(--fg-2);
+}
+
+.settings-alert-negative { border-top-color: var(--crit); }
+.settings-alert-positive { border-top-color: var(--good); }
+.settings-alert-negative h2 { color: var(--crit); }
+.settings-alert-positive h2 { color: var(--good); }
+.settings-alert-grid > .settings-panel { grid-template-rows: auto auto 1fr auto auto; }
+.settings-alert-grid .settings-fields { align-content: start; }
+.settings-check { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+.settings-check input { flex: none; inline-size: 17px; block-size: 17px; margin: 0; accent-color: var(--accent-strong); }
+.settings-channels {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0 14px;
+  padding: 0 10px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.settings-channels legend { padding-inline: 4px; color: var(--fg-2); font-size: 12px; }
+.settings-history-link,
+.settings-profile-history summary { color: var(--accent); }
+.settings-history-link { justify-self: start; }
+
+.settings-user-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.settings-user-summary p { margin-block-start: 4px; }
+.settings-account-roster .ut th { white-space: normal; }
+.settings-account-roster .ut td { overflow-wrap: anywhere; }
+.settings-account-meta { margin-top: 3px; color: var(--muted); font-size: 12px; }
+
+.settings-profile-card { width: min(100%, 680px); gap: 16px; }
+.settings-profile-identity { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px 12px; }
+.settings-profile-identity .avatar { flex: none; width: 46px; height: 46px; font-size: 16px; }
+.settings-profile-identity > div { min-width: 0; }
+.settings-profile-identity .settings-profile-role { justify-self: start; }
+.settings-profile-identity .hint { margin-block-start: 2px; }
+.settings-preferences { border-block: 1px solid var(--line); padding-block: 5px; }
+.settings-preferences .settings-check { min-height: 48px; padding-block: 5px; }
+.settings-preferences small { display: block; color: var(--muted); }
+.settings-profile-history summary { width: fit-content; padding-block: 6px; cursor: pointer; }
+.settings-profile-history .card { margin-block-start: 10px; }
+
+@media (max-width: 1050px) {
+  .settings-providers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  #workspace-config-preview { width: min(100%, 600px); }
+}
+@media (max-width: 700px) {
+  #v-news-settings .card-h { flex-wrap: wrap; gap: 6px 10px; }
+  .settings-alert-grid { grid-template-columns: minmax(0, 1fr); }
+  .settings-account-roster .ut thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .settings-account-roster .ut tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 9px 12px;
+  }
+  .settings-account-roster .ut td:first-child { grid-column: 1 / -1; }
+  .settings-account-roster .ut td:not(:first-child)::before {
+    display: block;
+    color: var(--muted);
+    content: attr(data-l);
+    font: 500 12px/1.5 var(--font);
+  }
+  .workspace-settings :is(.settings-check, .settings-panel .btn:disabled) { min-height: 44px; }
+}
+@media (max-width: 490px) {
+  .settings-providers { grid-template-columns: minmax(0, 1fr); }
+  .settings-provider,
+  .settings-panel { padding: 13px; }
+  .settings-field-pair { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .settings-actions { justify-content: flex-start; }
+}
+@media (max-width: 410px) {
+  .settings-profile-identity { grid-template-columns: auto minmax(0, 1fr); }
+  .settings-profile-identity .settings-profile-role { grid-column: 2; }
+}

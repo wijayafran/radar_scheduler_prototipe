@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="./css/workspace.css">
 
 <link rel="stylesheet" href="./css/login.css">
-<script defer="" src="./js/presentation.js"></script></head><body>
+<script defer="" src="./js/presentation.js"></script><link rel="stylesheet" href="./css/workspace-refinements.css"><script defer src="./js/workspace-settings.js"></script></head><body>
 
 <div class="app">
   <aside class="rail" aria-label="Main">
@@ -56,24 +56,8 @@
 
     <!-- USERS -->
 
-    <section class="view" id="v-settings"><p class="hint set-note">These settings act on the real news service, whatever data mode you search in.</p><div class="card" id="newsSync"><div class="card-h"><h2>News &amp; articles</h2><span class="sub">GDELT headlines RADAR stores for every search</span><span class="right"><button class="btn btn-sm" id="newsCaps">Edit cap</button></span></div><div class="card-b" style="padding-top:4px">
-    <div class="policy">
-      <div class="pol"><span class="l">This month</span><span class="v">US$0.00 of US$3.05</span></div>
-      <div class="pol"><span class="l">Rate</span><span class="v">US$0.0063/GB scanned</span></div>
-      <div class="pol"><label class="l" for="syncInterval">Pull today's news</label><select class="input" id="syncInterval" style="width:auto"><option value="60" selected="">Every hour</option><option value="180">Every 3 hours</option><option value="360">Every 6 hours</option></select></div>
-      <div class="pol"><span class="l">Last sync</span><span class="v">Never</span></div>
-      <div class="pol"><span class="l">Next sync</span><span class="v">26 Nov, 10:10 WIB</span></div>
-      <div class="pol"><span class="l">Days searchable</span><span class="v">0 days</span></div>
-    </div>
-    <div class="sync-now"><button class="btn btn-primary" id="syncNow" disabled="">Sync now</button><p class="hint" id="syncStatus" role="status">News &amp; articles is not connected, so there is nothing to sync.</p></div>
-    <div class="plat lever h"><span>Source</span><span>State</span><span>This month</span><span></span></div>
-    <div class="plat lever"><span>News pull</span><span><span class="pill p-good">Active</span></span><span class="mono">–</span><span class="r"><button class="btn btn-sm">Pause</button></span></div><div class="plat lever"><span>News backfill</span><span><span class="pill p-good">Active</span></span><span class="mono">–</span><span class="r"><button class="btn btn-sm">Pause</button></span></div>
-    <p class="hint">Pausing the news pull stops the timer and Sync now. After a resume, a sync repairs the last 7 days. Older days need the news backfill, which an admin runs on the server.</p>
-    <h3 class="set-h">Last 10 syncs</h3>
-    <div class="scroll-x"><table class="t ut"><thead><tr><th>Started</th><th>Status</th><th class="r">Headlines</th><th class="r">Cost</th></tr></thead><tbody><tr><td colspan="4" class="muted">No syncs yet.</td></tr></tbody></table></div>
-    <div class="pol set-store"><label class="l" for="keepSel">Keep vectors for</label><select class="input" id="keepSel" style="width:auto"><option value="" selected="">As long as the headline is held</option><option value="30">30 days</option><option value="90">90 days</option></select></div>
-    <p class="hint">0 headline vectors, 0.00 GB on disk. A vector made in the last 7 days is always kept.</p>
-  </div></div><div class="card" id="entCard"><div class="card-h"><h2>Organisations</h2><span class="sub">who "Stories and posts about" can mean</span><span class="right"><button class="btn btn-primary btn-sm" id="entAdd">Add organisation</button></span></div>
+    <section class="view" id="v-settings"><p class="hint set-note">Sample Mode · Provider connectivity and configuration saves are unavailable.</p>
+    <div class="card" id="entCard"><div class="card-h"><h2>Organisations</h2><span class="sub">who "Stories and posts about" can mean</span><span class="right"><button class="btn btn-primary btn-sm" id="entAdd">Add organisation</button></span></div>
   <p class="hint set-pad">A profile's name never changes and a profile is never deleted; edit its names instead.</p>
   <div class="scroll-x"><table class="t ut"><thead><tr><th>Organisation</th><th>Names the press uses</th><th>Excluded</th><th>Changed</th></tr></thead><tbody>
     <tr class="click" tabindex="0" role="button" aria-label="Edit Sinar Mas group"><td><div style="font-weight:600">Sinar Mas group</div><div class="hint">Social: sinar mas, sinarmas, APP Sinar Mas</div></td><td class="ut-meta" data-l="Names" style="white-space:normal">Sinar Mas, Sinarmas, APP Sinar Mas, Asia Pulp &amp; Paper, Asia Pulp and Paper, Indah Kiat, Tjiwi Kimia, Lontar Papyrus, OKI Pulp, Arara Abadi, Bumi Mekar Hijau, Wirakarya Sakti, Bumi Andalas Permai, Rimba Hutani Mas, Satria Perkasa Agung, Golden Agri, Golden Agri-Resources, SMART Tbk, Sinar Mas Agribusiness, Ivo Mas, Sinar Mas Land, Asuransi Sinar Mas, Bank Sinarmas, Sinarmas Asset Management, Sinarmas AM, Sinar Mas Multiartha, Sinarmas Sekuritas, Smartfren</td><td class="ut-meta" data-l="Excluded" style="white-space:normal">RAPP, Riau Andalan, APRIL Group, Royal Golden Eagle, RGE, Sumatera Riang Lestari</td><td class="ut-meta" data-l="Changed" style="white-space:nowrap">25 Nov</td></tr><tr class="click" tabindex="0" role="button" aria-label="Edit Sinar Mas Land"><td><div style="font-weight:600">Sinar Mas Land</div><div class="hint">Social: Sinar Mas Land, Sinarmas Land, Bumi Serpong Damai</div></td><td class="ut-meta" data-l="Names" style="white-space:normal">Sinar Mas Land, Sinarmas Land, Bumi Serpong Damai, Puradelta Lestari, Deltamas, BSDE</td><td class="ut-meta" data-l="Excluded" style="white-space:normal">–</td><td class="ut-meta" data-l="Changed" style="white-space:nowrap">25 Nov</td></tr>

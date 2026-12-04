@@ -1,6 +1,5 @@
 (() => {
-  const moods = ["positive", "neutral", "negative"];
-  const reactions = ["likes", "comments", "shares", "saves"];
+  const { moods, reactions, sourceName, dateLabel } = RadarMonitor;
   const number = new Intl.NumberFormat("en-GB");
   const shortNumber = new Intl.NumberFormat("en-GB", { notation: "compact", maximumFractionDigits: 1 });
   const format = value => value === null ? "—" : number.format(value);
@@ -8,12 +7,9 @@
   const percent = (count, total) => total ? share(count, total).toFixed(1) + "%" : "—";
   const signed = value => value === null ? "—" : (value > 0 ? "+" : "") + value.toFixed(1);
   const capital = word => word[0].toUpperCase() + word.slice(1);
-  const sourceName = name => name === "X" ? "X / Twitter" : name;
   const dayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-  const fullFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const asDate = value => new Date(value + "T00:00:00Z");
   const dayLabel = value => dayFormat.format(asDate(value));
-  const dateLabel = value => fullFormat.format(asDate(value));
   const escape = value => String(value).replace(/[&<>"']/g, glyph => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   })[glyph]);
@@ -28,35 +24,13 @@
     "competitor-launch": { status: "Calm", tone: "positive", virality: 31, stage: "Peaking", terms: ["launching cluster Serpong", "promo rumah Tangerang"] },
   };
 
-  function summarize(rows) {
-    const counts = { positive: 0, neutral: 0, negative: 0, unlabelled: 0 };
-    const breakdown = { likes: 0, comments: 0, shares: 0, saves: 0 };
-    let impressions = null;
-    let measured = 0;
-    for (const row of rows) {
-      counts[row.sentiment]++;
-      if (row.impressions !== null) impressions = (impressions ?? 0) + row.impressions;
-      if (row.interactions) {
-        measured++;
-        for (const key of reactions) breakdown[key] += row.interactions[key];
-      }
-    }
-    const labelled = rows.length - counts.unlabelled;
-    return {
-      total: rows.length, counts, breakdown, labelled, impressions, measured,
-      engagement: measured ? Object.values(breakdown).reduce((sum, count) => sum + count, 0) : null,
-      score: labelled ? (counts.positive - counts.negative) / labelled * 100 : null,
-    };
-  }
-
-  const defaultState = { period: "7", platform: "", topic: "", trend: "impressions", overlay: false, impact: "social" };
-  const state = { ...defaultState };
+  const defaultDisplay = { trend: "impressions", overlay: false, impact: "social" };
+  const state = { ...defaultDisplay };
   const feedback = createFeedback({
     panel: $("state"), heading: $("state-title"), description: $("state-copy"),
     button: $("state-action"), status: $("announcement"),
   });
   const topicPages = createPagination($("topic-pages"), { pageSize: 5, render: renderTopicRows });
-  const sampleSections = document.querySelectorAll("[data-sample-content]");
   let exportRows = [];
   let trendDays = [];
   let dailyPreview = null;
@@ -73,74 +47,34 @@
   $("detail-close").addEventListener("click", () => $("detail").close());
   $("detail").addEventListener("close", () => {
     if (detailTrigger?.isConnected) detailTrigger.focus({ preventScroll: true });
-    else if (detailTrigger) $("tab-content").focus({ preventScroll: true });
+    else if (detailTrigger) $("panel-content").focus({ preventScroll: true });
     detailTrigger = null;
   });
-
-  function displayState(title, copy, action, onAction) {
-    exportRows = [];
-    trendDays = [];
-    for (const section of sampleSections) section.hidden = true;
-    $("export").disabled = true;
-    feedback.show({ title, detail: copy, action, onAction });
-  }
-
-  function reset() {
-    Object.assign(state, defaultState, { start: sample.days.at(-7), end: sample.days.at(-1) });
-    syncControls();
-    render();
-  }
-
-  function resetFromState() {
-    reset();
-    $("period").focus();
-  }
-
-  function syncControls() {
-    for (const name of ["issue", "period", "platform", "topic", "start", "end"]) $(name).value = state[name];
-    $("overlay").checked = state.overlay;
-    $("custom").hidden = state.period !== "custom";
-  }
 
   function currentIssue() {
     return sample.issues.find(issue => issue.id === state.issue);
   }
 
-  function setTopicOptions() {
-    $("topic").replaceChildren(new Option("All topics", ""), ...currentIssue().topics.map(topic => new Option(topic, topic)));
-  }
-
   function laneForPlatform() {
-    if (state.platform.startsWith("lane:")) return state.platform.slice(5);
-    return (["social", "news"].find(lane => sample.sources[lane].includes(state.platform))) ?? "all";
-  }
-
-  function matchingRows() {
-    const lane = laneForPlatform();
-    return sample.records.filter(row =>
-      row.issue === state.issue
-      && (!state.topic || row.topic === state.topic)
-      && (lane === "all" || row.lane === lane)
-      && (!state.platform || state.platform.startsWith("lane:") || row.source === state.platform));
-  }
-
-  function updateContext(issue, dateRange) {
-    $("window").textContent = [issue.name, dateRange, $("platform").selectedOptions[0].text, state.topic || "All topics"].join(" · ");
+    const lanes = Object.entries(sample.sources)
+      .filter(([lane, sources]) => sources.some(source => state.sources.some(choice => RadarMonitor.matchesSource({ lane, source }, choice))))
+      .map(([lane]) => lane);
+    return lanes.length === 1 ? lanes[0] : "all";
   }
 
   function renderOverview(issue, rows) {
     const captured = operations[issue.id];
     $("overview-name").textContent = issue.name;
-    $("overview-status").textContent = captured ? "Sample status · " + captured.status : "Sample status unavailable";
+    $("overview-status").textContent = captured ? "Captured status · " + captured.status : "Sample status unavailable";
     $("overview-status").className = "md-tone" + (captured ? " md-tone-" + captured.tone : "");
     $("overview-virality").textContent = captured ? captured.virality + " / 100" : "Unavailable";
     $("overview-stage").textContent = captured?.stage ?? "Unavailable";
     $("overview-terms").innerHTML = captured?.terms.length
       ? `<ul class="md-overview-terms">${captured.terms.map(term => `<li>${escape(term)}</li>`).join("")}</ul>`
-      : `<p class="md-count-text">${captured ? "No keywords in the capture. This issue tracks accounts." : "Tracked terms are unavailable."}</p>`;
+      : `<p class="md-count-text">${captured ? "This monitored topic tracks accounts in the capture." : "Tracked terms are unavailable."}</p>`;
 
-    if (!rows?.length) {
-      $("coverage").innerHTML = `<p class="md-inline-state">${rows ? "No sources in this sample selection." : "Coverage requires a valid date range."}</p>`;
+    if (!rows.length) {
+      $("coverage").innerHTML = '<p class="md-inline-state">No sources in this sample selection.</p>';
       return;
     }
     const lanes = [
@@ -157,7 +91,7 @@
   function overviewCard(section, label, value, detail) {
     const card = createSummaryCard({
       label, value, detail,
-      onActivate: () => tabControls.select($("tab-" + section), true),
+      onActivate: () => navigation.goTo("monitor-panel-" + section),
     });
     card.dataset.summary = section;
     return card;
@@ -258,47 +192,15 @@
   }
 
   function render() {
-    const issue = currentIssue();
+    const { issue, rows, totals, daily, previous } = RadarMonitor.select(state);
     $("original").href = "./" + issue.original;
-    $("context").hidden = false;
-    const invalid = !sample.days.includes(state.start) || !sample.days.includes(state.end) || state.start > state.end;
-    for (const id of ["start", "end"]) $(id).setAttribute("aria-invalid", String(invalid));
-    $("date-help").textContent = invalid ? "Choose dates in the sample window, 16–29 Nov 2026, with the start before or on the end." : "";
-    if (invalid) {
-      updateContext(issue, "Invalid date range");
-      renderOverview(issue, null);
-      renderExecutive(null, [], [], []);
-      displayState("Choose a valid date range", $("date-help").textContent, "Reset filters", resetFromState);
-      return;
-    }
-
-    const candidates = matchingRows();
-    const days = sample.days.filter(date => date >= state.start && date <= state.end);
-    const span = state.start === state.end ? dateLabel(state.start) : dayLabel(state.start) + " – " + dateLabel(state.end);
-    updateContext(issue, span);
-    const rows = candidates.filter(row => days.includes(row.date));
-    renderOverview(issue, rows);
-    if (!rows.length) {
-      renderExecutive(summarize(rows), [], [], []);
-      const hasIssueRows = sample.records.some(row => row.issue === state.issue);
-      displayState("No sample content", hasIssueRows
-        ? "Change the date, platform, or topic to see available sample content."
-        : "This tracked issue has no content in the sample dataset.",
-      hasIssueRows ? "Reset filters" : "Choose an issue", hasIssueRows ? resetFromState : () => $("issue").focus());
-      return;
-    }
-
-    const previousStart = sample.days.indexOf(state.start) - days.length;
-    const previousDays = previousStart >= 0 ? sample.days.slice(previousStart, previousStart + days.length) : [];
-    const previous = previousDays.length ? summarize(candidates.filter(row => previousDays.includes(row.date))) : null;
-    const totals = summarize(rows);
-    const daily = days.map(date => ({ date, ...summarize(rows.filter(row => row.date === date)) }));
+    const lane = laneForPlatform();
+    if (lane !== "all") state.impact = lane;
     const topics = topicGroups(rows);
     const ranked = rankImpact(rows);
     exportRows = rows;
-    $("export").disabled = false;
-    for (const section of sampleSections) section.hidden = false;
-
+    $("export").disabled = !rows.length;
+    renderOverview(issue, rows);
     renderKpis(totals, previous);
     renderSentimentScore(totals, previous);
     renderDistribution(totals);
@@ -308,7 +210,21 @@
     renderTopics(topics);
     renderImpact(ranked);
     renderExecutive(totals, topics, ranked, daily);
-    feedback.clear(format(rows.length) + " sample records for " + issue.name + ".");
+    if (rows.length) {
+      feedback.clear(format(rows.length) + " sample records for " + issue.name + ".");
+    } else {
+      const hasIssueRows = sample.records.some(row => row.issue === issue.id);
+      feedback.show({
+        title: "No sample content",
+        detail: hasIssueRows ? "Change the dates, platforms, or keywords to see available sample content."
+          : "This monitored topic has no content in the sample dataset.",
+        action: hasIssueRows ? "Reset filters" : "Choose a topic",
+        onAction: hasIssueRows ? () => {
+          filters.reset();
+          filters.focusDates();
+        } : filters.focusIssue,
+      });
+    }
   }
 
   function comparison(current, previous, key) {
@@ -374,7 +290,7 @@
 
   function platformRows(rows, names) {
     return `<ul class="md-platform-list">${names.map(source => {
-      const stats = summarize(rows.filter(row => row.source === source));
+      const stats = RadarMonitor.summarize(rows.filter(row => row.source === source));
       return `<li class="md-platform-row">
         <div class="md-platform-label"><strong>${sourceName(source)}</strong>${source === "YouTube" ? "<small>Sample coverage</small>" : ""}</div>
         <div class="md-platform-value">
@@ -511,37 +427,37 @@
 
   function topicGroups(rows) {
     return currentIssue().topics
-      .map(topic => ({ topic, ...summarize(rows.filter(row => row.topic === topic)) }))
+      .map(topic => ({ topic, ...RadarMonitor.summarize(rows.filter(row => row.topic === topic)) }))
       .filter(group => group.total > 0)
       .sort((a, b) => b.total - a.total || a.topic.localeCompare(b.topic));
   }
 
   function renderTopics(groups) {
-    $("cloud").innerHTML = `<div class="md-cloud">${groups.map(group => {
+    $("cloud").innerHTML = groups.length ? `<div class="md-cloud">${groups.map(group => {
       const mood = majority(group);
       const meaning = moods.includes(mood) ? "majority " + mood : mood;
       const weight = Math.sqrt(group.total / groups[0].total);
       return `<button type="button" class="md-word md-word-${mood}" data-topic="${escape(group.topic)}"
-        aria-pressed="${group.topic === state.topic}" aria-label="${escape(group.topic)}, ${format(group.total)} mentions, ${meaning}"
+        aria-pressed="${state.keywords.includes(group.topic)}" aria-label="${escape(group.topic)}, ${format(group.total)} mentions, ${meaning}"
         title="${format(group.total)} mentions · ${meaning}" style="--word-weight:${weight}">${escape(group.topic)}</button>`;
     }).join("")}</div>
     <ul class="md-legend md-cloud-legend">${[...moods, "mixed", "unlabelled"].map(key =>
-      `<li><i class="md-dot md-${key}"></i>${moods.includes(key) ? "Majority " + key : capital(key)}</li>`).join("")}</ul>`;
+      `<li><i class="md-dot md-${key}"></i>${moods.includes(key) ? "Majority " + key : capital(key)}</li>`).join("")}</ul>` : '<p class="md-inline-state">No keywords in this sample selection.</p>';
     topicPages.setItems(groups);
   }
 
   function renderTopicRows(groups) {
-    $("topic-table").innerHTML = `<table class="md-table md-topic-table">
-      <thead><tr><th scope="col">Topic / keyword</th><th scope="col">Content</th><th scope="col">Impressions</th>
+    $("topic-table").innerHTML = groups.length ? `<table class="md-table md-topic-table">
+      <thead><tr><th scope="col">Discovered topic</th><th scope="col">Content</th><th scope="col">Impressions</th>
         <th scope="col">Engagement</th><th scope="col">Sentiment ratio</th></tr></thead>
       <tbody>${groups.map(group => `<tr>
-        <th scope="row"><button type="button" class="md-link" data-topic="${escape(group.topic)}" aria-pressed="${group.topic === state.topic}">${escape(group.topic)}</button></th>
+        <th scope="row"><button type="button" class="md-link" data-topic="${escape(group.topic)}" aria-pressed="${state.keywords.includes(group.topic)}">${escape(group.topic)}</button></th>
         <td data-col="Content">${format(group.total)}</td>
         <td data-col="Impressions">${format(group.impressions)}</td>
         <td data-col="Engagement">${format(group.engagement)}</td>
         <td data-col="Sentiment ratio"><div class="md-stack" aria-hidden="true">${composition(group.counts, moods, group.labelled)}</div>
           <div class="md-topic-ratio">${group.labelled ? ratio(group) : "Unlabelled"}</div></td></tr>`).join("")}</tbody>
-    </table>`;
+    </table>` : '<p class="md-inline-state">No topics in this sample selection.</p>';
   }
 
   function rankImpact(rows) {
@@ -582,7 +498,7 @@
     if (!row || drawer.open) return;
     const facts = [
       ["Source", sourceName(row.source)], ["Account", row.account], ["Date", dateLabel(row.date)],
-      ["Sentiment", capital(row.sentiment)], ["Topic", row.topic], ["Sample record", row.id],
+      ["Sentiment", capital(row.sentiment)], ["Discovered topic", row.topic], ["Sample record", row.id],
     ];
     if (row.interactions) {
       facts.push(["Sample impressions", format(row.impressions)], ...reactions.map(type =>
@@ -590,7 +506,7 @@
     } else {
       facts.push(["Sample tone", signed(row.tone)]);
     }
-    $("detail-body").innerHTML = `<p class="md-detail-scope">${escape($("window").textContent)}</p>
+    $("detail-body").innerHTML = `<p class="md-detail-scope">${escape(RadarMonitor.scopeLabels(state).join(" · "))}</p>
       <p class="md-detail-excerpt">${escape(row.title)}.</p>
       <dl class="md-post-details">${facts.map(([label, value]) =>
         `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join("")}</dl>`;
@@ -622,50 +538,21 @@
     $("announcement").textContent = "Sample CSV prepared with " + format(exportRows.length) + " filtered records.";
   }
 
-  if (!sample?.issues?.length || !sample.days?.length || !Array.isArray(sample.records)) {
-    displayState("Sample data could not load", "Reload this page from the static preview to try again.", "Reload", () => location.reload());
+  if (!RadarMonitor.available) {
+    feedback.show({
+      title: "Sample data could not load", detail: "Reload this page from the static preview to try again.",
+      action: "Reload", onAction: () => location.reload(),
+    });
     return;
   }
 
-  state.issue = sample.issues[0].id;
-  $("issue").replaceChildren(...sample.issues.map(issue => new Option(issue.name, issue.id)));
-  $("platform").replaceChildren(new Option("All sources", ""));
-  for (const [lane, label] of [["social", "Social media"], ["news", "Media publishers"]]) {
-    const group = document.createElement("optgroup");
-    group.label = label;
-    group.append(new Option("All " + label.toLowerCase(), "lane:" + lane));
-    for (const source of sample.sources[lane]) {
-      group.append(new Option(sourceName(source) + (source === "YouTube" ? " (sample)" : ""), source));
-    }
-    $("platform").append(group);
-  }
-  setTopicOptions();
-  for (const name of ["start", "end"]) {
-    $(name).min = sample.days[0];
-    $(name).max = sample.days.at(-1);
-  }
-
-  $("filters").addEventListener("change", event => {
-    const name = event.target.id.replace("monitor-", "");
-    state[name] = event.target.value;
-    if (name === "issue") {
-      state.topic = "";
-      setTopicOptions();
-    }
-    if (name === "period" && state.period !== "custom") {
-      state.start = sample.days.at(-Number(state.period));
-      state.end = sample.days.at(-1);
-    }
-    if (name === "platform") {
-      const lane = laneForPlatform();
-      if (lane !== "all") state.impact = lane;
-    }
-    if (!["start", "end"].includes(name)) syncControls();
+  Object.assign(state, RadarMonitor.initialScope(sample.issues[0].id));
+  const exportButton = $("export");
+  const filters = RadarMonitor.createFilters($("filter-host"), state, next => {
+    Object.assign(state, next);
     render();
-  });
-  $("filters").addEventListener("submit", event => event.preventDefault());
-  $("filters").addEventListener("reset", event => { event.preventDefault(); reset(); });
-  $("export").addEventListener("click", exportSample);
+  }, exportButton);
+  exportButton.addEventListener("click", exportSample);
   $("overlay").addEventListener("change", () => {
     state.overlay = $("overlay").checked;
     renderTrend(trendDays);
@@ -674,10 +561,11 @@
     const button = event.target.closest("button");
     if (!button) return;
     if (button.dataset.topic) {
-      state.topic = state.topic === button.dataset.topic ? "" : button.dataset.topic;
-      syncControls();
-      render();
-      $("topic").focus({ preventScroll: true });
+      const topic = button.dataset.topic;
+      const owner = button.closest(".md-panel");
+      filters.toggleKeyword(topic);
+      const replacement = [...owner.querySelectorAll("button[data-topic]")].find(item => item.dataset.topic === topic);
+      (replacement || $("panel-keywords")).focus({ preventScroll: true });
       return;
     }
     if (button.dataset.trend) {
@@ -694,14 +582,14 @@
   });
   new ResizeObserver(drawTrend).observe($("chart").parentElement);
   new ResizeObserver(drawDailyPreview).observe($("daily-preview-plot"));
-  const tabControls = createTabs($("tabs"), panel => {
-    panel.prepend($("state"));
-    if (panel === $("panel-performance")) drawTrend();
-    if (panel === $("panel-overview")) drawDailyPreview();
-  });
-  $("view-performance").addEventListener("click", () => tabControls.select($("tab-performance"), true));
-  $("filters").hidden = false;
-  $("tabs").hidden = false;
+  $("controls").hidden = false;
   $("results").hidden = false;
-  reset();
+  render();
+  const navigation = RadarMonitor.createSectionNavigation($("main"), $("controls"), $("sections"), { beforeNavigate: filters.closeCompact });
+  $("view-performance").addEventListener("click", () => navigation.goTo("monitor-panel-performance"));
+  const topicTableLink = document.querySelector('a[href="#monitor-topics-title"]');
+  topicTableLink.addEventListener("click", event => {
+    event.preventDefault();
+    navigation.goTo("monitor-topics-title");
+  });
 })();

@@ -1,63 +1,43 @@
-.legacy-monitor #issueDetail {
-  gap: 12px !important;
-}
-
-.legacy-monitor .legacy-panel {
+.legacy-monitor #v-monitor { gap: 12px; padding-block-start: 14px; }
+.legacy-monitor #issueDetail { gap: 22px !important; }
+.legacy-monitor .issues-col { position: static; }
+.legacy-panel, .legacy-capture {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: 20px;
+  gap: 10px;
   min-width: 0;
-  padding: 2px 2px 12px;
 }
-
-.legacy-monitor .app[hidden],
-.legacy-monitor .legacy-panel[hidden] {
-  display: none;
+.legacy-capture { gap: 8px; }
+.legacy-filtered {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
 }
-
-.legacy-monitor .legacy-panel:focus-visible {
-  outline-offset: -2px;
+.legacy-filter-title { font-weight: 650; }
+.legacy-note { font-size: 12px; color: var(--muted); }
+.legacy-filtered summary { color: var(--accent); cursor: pointer; }
+.legacy-filtered details[open] summary { margin-bottom: 5px; }
+.legacy-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 8px 14px;
+  margin: 0;
 }
+.legacy-filtered details .legacy-facts { margin-top: 8px; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); }
+.legacy-facts dt { color: var(--muted); font-size: 12px; }
+.legacy-facts dd { margin: 1px 0 0; font-weight: 650; }
+.legacy-monitor .scroll-x:focus-visible { outline-offset: -2px; }
 
-.legacy-monitor .scroll-x:focus-visible {
-  outline-offset: -2px;
+.legacy-capture-label {
+  width: fit-content;
+  padding: 3px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--fg-2);
+  font-weight: 650;
 }
-
-/* Keep the picker and tab list in place while dense panels scroll. */
-@media (min-width: 1181px) and (min-height: 780px) {
-  .legacy-monitor .app {
-    height: 100dvh;
-  }
-
-  .legacy-monitor .main,
-  .legacy-monitor #v-monitor,
-  .legacy-monitor .mon,
-  .legacy-monitor #issueDetail {
-    min-height: 0;
-  }
-
-  .legacy-monitor #v-monitor {
-    flex: 1;
-    padding-block-end: 20px;
-  }
-
-  .legacy-monitor .mon {
-    flex: 1;
-    align-items: stretch;
-  }
-
-  .legacy-monitor .issues-col {
-    align-self: start;
-  }
-
-  .legacy-monitor .legacy-tabs {
-    flex-shrink: 0;
-  }
-
-  .legacy-monitor .legacy-panel {
-    min-height: 0;
-    overflow: auto;
-    scrollbar-gutter: stable;
-  }
-}
+#legacy-metrics .legacy-filtered { border-color: var(--accent); }
+#legacy-metrics .legacy-filtered dd { font-size: 17px; }

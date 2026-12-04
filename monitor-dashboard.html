@@ -1,24 +1,25 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
-  <title>Sentiment &amp; Performance Monitor · RADAR</title>
+  <title>Topic &amp; Keyword Analysis · RADAR</title>
   <link rel="stylesheet" href="./assets/h/49beae011f1400dd.css">
   <link rel="stylesheet" href="./css/workspace.css">
-  <link rel="stylesheet" href="./css/components/tabs.css">
+  <link rel="stylesheet" href="./css/components/monitor-controls.css">
   <link rel="stylesheet" href="./css/components/pagination.css">
   <link rel="stylesheet" href="./css/components/summary-card.css">
   <link rel="stylesheet" href="./css/monitor-dashboard.css">
+  <script defer src="./js/workspace-navigation.js"></script>
   <script defer src="./data/monitor-sample.js"></script>
-  <script defer src="./js/components/tabs.js"></script>
+  <script defer src="./js/components/monitor-controls.js"></script>
   <script defer src="./js/components/pagination.js"></script>
   <script defer src="./js/components/feedback.js"></script>
   <script defer src="./js/components/summary-card.js"></script>
   <script defer src="./js/monitor-dashboard.js"></script>
 </head>
-<body class="monitor-dashboard">
+<body class="monitor-dashboard monitor-review">
   <a class="md-skip" href="#monitor-main">Skip to dashboard</a>
   <div class="app">
     <aside class="rail" aria-label="Workspace">
@@ -30,7 +31,7 @@
       <nav class="nav" aria-label="Main navigation">
         <a href="./research.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v3l2 1.5"/></svg>Live research</a>
         <a href="./monitor.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></svg>Monitor As-Is</a>
-        <a href="./monitor-dashboard.html" data-monitor-review aria-current="page">Monitor UI Review</a>
+        <a href="./monitor-tabbed.html" data-monitor-review>Topic &amp; Keyword Analysis</a>
         <a href="./costs.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Runs &amp; costs</a>
         <a href="./reports.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></svg>Reports</a>
         <a href="./users.html"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Users</a>
@@ -45,16 +46,16 @@
     <main class="main" id="monitor-main" tabindex="-1">
       <header class="top md-top">
         <div class="top-in">
-          <h1>Social Media Sentiment &amp; Performance Monitor</h1>
+          <div><h1>Topic &amp; Keyword Analysis</h1><p class="crumb">Sentiment and performance for a monitored topic</p></div>
           <div class="top-actions">
             <span class="md-sample" title="All numbers on this dashboard are synthetic">Sample data</span>
-            <button class="btn md-theme" type="button" id="monitor-theme" aria-pressed="false">Dark mode</button>
+            <button class="btn md-theme" type="button" id="monitor-theme" aria-pressed="true">Light mode</button>
           </div>
         </div>
         <nav class="mobile-nav" aria-label="Main navigation">
           <a href="./research.html">Live research</a>
           <a href="./monitor.html" aria-label="Monitor As-Is">Monitor</a>
-          <a href="./monitor-dashboard.html" data-monitor-review aria-current="page">Monitor UI Review</a>
+          <a href="./monitor-tabbed.html" data-monitor-review>Topic &amp; Keyword Analysis</a>
           <a href="./costs.html">Runs &amp; costs</a>
           <a href="./reports.html">Reports</a>
           <a href="./users.html">Users</a>
@@ -64,41 +65,15 @@
       </header>
 
       <div class="view md-view">
-        <div class="md-controls" id="monitor-controls">
-          <form class="md-filters" id="monitor-filters" aria-label="Monitor filters" hidden>
-            <label class="md-field"><span>Tracked issue</span><select id="monitor-issue"></select></label>
-            <label class="md-field">
-              <span>Date range</span>
-              <select id="monitor-period">
-                <option value="7">Last 7 sample days</option>
-                <option value="14">All 14 sample days</option>
-                <option value="custom">Custom range</option>
-              </select>
-            </label>
-            <label class="md-field"><span>Platform or publisher</span><select id="monitor-platform"></select></label>
-            <label class="md-field"><span>Topic &amp; keyword</span><select id="monitor-topic"></select></label>
-            <div class="md-filter-actions">
-              <button class="btn" type="reset">Reset filters</button>
-              <button class="btn md-export" id="monitor-export" type="button">Export sample CSV</button>
-            </div>
-            <div class="md-custom" id="monitor-custom" hidden>
-              <label class="md-field"><span>Start date</span><input id="monitor-start" type="date" aria-describedby="monitor-date-help"></label>
-              <label class="md-field"><span>End date</span><input id="monitor-end" type="date" aria-describedby="monitor-date-help"></label>
-              <p id="monitor-date-help"></p>
-            </div>
-          </form>
-
-          <div class="md-context" id="monitor-context" hidden>
-            <p id="monitor-window"></p>
-            <a class="md-link" id="monitor-original" href="./monitor.html">Original Monitor view</a>
-          </div>
-          <div class="ui-tabs" id="monitor-tabs" role="tablist" aria-label="Monitor sections" hidden>
-            <button type="button" id="monitor-tab-overview" role="tab" aria-controls="monitor-panel-overview" aria-selected="true">Overview</button>
-            <button type="button" id="monitor-tab-sentiment" role="tab" aria-controls="monitor-panel-sentiment" aria-selected="false" tabindex="-1">Sentiment</button>
-            <button type="button" id="monitor-tab-performance" role="tab" aria-controls="monitor-panel-performance" aria-selected="false" tabindex="-1">Performance</button>
-            <button type="button" id="monitor-tab-keywords" role="tab" aria-controls="monitor-panel-keywords" aria-selected="false" tabindex="-1">Keywords</button>
-            <button type="button" id="monitor-tab-content" role="tab" aria-controls="monitor-panel-content" aria-selected="false" tabindex="-1">Content</button>
-          </div>
+        <div class="monitor-toolbar" id="monitor-controls" hidden>
+          <div class="monitor-filter-host" id="monitor-filter-host"><button class="btn md-export" id="monitor-export" type="button">Export sample CSV</button></div>
+          <nav class="monitor-section-nav" id="monitor-sections" aria-label="Monitor sections">
+            <a href="#monitor-panel-overview">Overview</a>
+            <a href="#monitor-panel-sentiment">Sentiment</a>
+            <a href="#monitor-panel-performance">Performance</a>
+            <a href="#monitor-panel-keywords">Keywords</a>
+            <a href="#monitor-panel-content">Content</a>
+          </nav>
         </div>
 
         <section class="md-state" id="monitor-state" aria-labelledby="monitor-state-title">
@@ -110,9 +85,13 @@
         <p class="md-sr-only" id="monitor-announcement" role="status"></p>
 
         <div class="md-results" id="monitor-results" hidden>
-          <div class="md-tab-panel" id="monitor-panel-overview" role="tabpanel" aria-labelledby="monitor-tab-overview" tabindex="0">
+          <section class="monitor-section md-section" id="monitor-panel-overview" aria-labelledby="monitor-section-overview" tabindex="-1">
+            <div class="md-section-head">
+              <h2 class="monitor-section-heading" id="monitor-section-overview">Overview</h2>
+              <a class="md-link" id="monitor-original" href="./monitor.html">Original Monitor view</a>
+            </div>
             <section class="md-executive" aria-labelledby="monitor-executive-title">
-              <h2 id="monitor-executive-title">Executive overview</h2>
+              <h3 id="monitor-executive-title">Executive overview</h3>
               <div class="md-summary-grid" id="monitor-overview-cards"></div>
               <div class="md-grid md-preview-grid">
                 <section class="md-panel md-preview" aria-labelledby="monitor-preview-sentiment-title">
@@ -145,15 +124,15 @@
             <div class="md-grid md-overview-grid">
               <section class="md-panel" aria-labelledby="monitor-overview-title">
                 <div class="md-panel-head md-overview-head">
-                  <h2 id="monitor-overview-title">Tracked issue</h2>
+                  <h2 id="monitor-overview-title">Monitored topic</h2>
                   <span id="monitor-overview-status" class="md-tone"></span>
                 </div>
                 <p class="md-issue-name" id="monitor-overview-name"></p>
                 <dl class="md-overview-facts">
-                  <div><dt>Sample virality</dt><dd id="monitor-overview-virality"></dd></div>
-                  <div><dt>Sample lifecycle</dt><dd id="monitor-overview-stage"></dd></div>
+                  <div><dt>Captured virality</dt><dd id="monitor-overview-virality"></dd></div>
+                  <div><dt>Captured lifecycle</dt><dd id="monitor-overview-stage"></dd></div>
                 </dl>
-                <h3 class="md-minor-title">Tracked keywords</h3>
+                <h3 class="md-minor-title">Tracked search keywords</h3>
                 <div id="monitor-overview-terms"></div>
               </section>
               <section class="md-panel" aria-labelledby="monitor-coverage-title">
@@ -167,9 +146,10 @@
                 </div>
               </section>
             </div>
-          </div>
-          <div class="md-tab-panel" id="monitor-panel-sentiment" role="tabpanel" aria-labelledby="monitor-tab-sentiment" tabindex="0" hidden>
-            <div class="md-tab-content" data-sample-content>
+          </section>
+          <section class="monitor-section md-section" id="monitor-panel-sentiment" aria-labelledby="monitor-section-sentiment" tabindex="-1">
+            <h2 class="monitor-section-heading" id="monitor-section-sentiment">Sentiment</h2>
+            <div class="md-section-content">
               <div class="md-score-summary" id="monitor-score-summary"></div>
               <div class="md-grid md-sentiment-grid">
                 <section class="md-panel" aria-labelledby="monitor-dist-title">
@@ -185,14 +165,15 @@
                 </section>
               </div>
             </div>
-          </div>
-          <div class="md-tab-panel" id="monitor-panel-performance" role="tabpanel" aria-labelledby="monitor-tab-performance" tabindex="0" hidden>
-            <div class="md-tab-content" data-sample-content>
+          </section>
+          <section class="monitor-section md-section" id="monitor-panel-performance" aria-labelledby="monitor-section-performance" tabindex="-1">
+            <h2 class="monitor-section-heading" id="monitor-section-performance">Performance</h2>
+            <div class="md-section-content">
               <dl class="md-kpis" id="monitor-kpis" aria-label="Performance indicators"></dl>
               <div class="md-grid md-performance-grid">
                 <section class="md-panel" aria-labelledby="monitor-trend-title">
                   <div class="md-panel-head">
-                    <div><h2 id="monitor-trend-title">Traffic &amp; Impressions Trends</h2><p id="monitor-trend-summary"></p></div>
+                    <div><h2 id="monitor-trend-title">Content and impressions over time</h2><p id="monitor-trend-summary"></p></div>
                     <div class="md-segment" role="group" aria-label="Trend measure">
                       <button type="button" data-trend="impressions" aria-pressed="true">Impressions</button>
                       <button type="button" data-trend="total" aria-pressed="false">Content volume</button>
@@ -211,19 +192,20 @@
                 </section>
               </div>
             </div>
-          </div>
-          <div class="md-tab-panel" id="monitor-panel-keywords" role="tabpanel" aria-labelledby="monitor-tab-keywords" tabindex="0" hidden>
-            <div class="md-tab-content" data-sample-content>
+          </section>
+          <section class="monitor-section md-section" id="monitor-panel-keywords" aria-labelledby="monitor-section-keywords" tabindex="-1">
+            <h2 class="monitor-section-heading" id="monitor-section-keywords">Keywords</h2>
+            <div class="md-section-content">
               <div class="md-grid md-keywords-grid">
                 <section class="md-panel" aria-labelledby="monitor-cloud-title">
                   <div class="md-panel-head">
-                    <div><h2 id="monitor-cloud-title">Keyword Word Cloud</h2><p>Word size reflects content volume. Select a keyword to filter the dashboard.</p></div>
+                    <div><h2 id="monitor-cloud-title">Keyword Word Cloud</h2><p>Sample keywords describe discovered topics. Word size reflects content volume. Select a keyword to filter.</p></div>
                     <a class="md-link" href="#monitor-topics-title">View as table</a>
                   </div>
                   <div id="monitor-cloud"></div>
                 </section>
                 <section class="md-panel" aria-labelledby="monitor-topics-title">
-                  <div class="md-panel-head"><div><h2 id="monitor-topics-title" tabindex="-1">Topic &amp; Keyword Monitoring</h2><p>Ranked by content volume. Sentiment ratios use labelled content.</p></div></div>
+                  <div class="md-panel-head"><div><h2 id="monitor-topics-title" tabindex="-1">Discovered topics</h2><p>Ranked by content volume. Sentiment ratios use labelled content.</p></div></div>
                   <div id="monitor-topic-table"></div>
                   <nav class="ui-pagination" id="monitor-topic-pages" aria-label="Topic pages" hidden>
                     <span data-page-status role="status"></span>
@@ -233,9 +215,10 @@
                 </section>
               </div>
             </div>
-          </div>
-          <div class="md-tab-panel" id="monitor-panel-content" role="tabpanel" aria-labelledby="monitor-tab-content" tabindex="0" hidden>
-            <div class="md-tab-content" data-sample-content>
+          </section>
+          <section class="monitor-section md-section" id="monitor-panel-content" aria-labelledby="monitor-section-content" tabindex="-1">
+            <h2 class="monitor-section-heading" id="monitor-section-content">Content</h2>
+            <div class="md-section-content">
               <section class="md-panel" aria-labelledby="monitor-impact-title">
                 <div class="md-panel-head">
                   <div><h2 id="monitor-impact-title">High-Impact Content</h2><p id="monitor-ranking"></p></div>
@@ -247,7 +230,7 @@
                 <div id="monitor-impact"></div>
               </section>
             </div>
-          </div>
+          </section>
         </div>
 
         <dialog class="md-detail-drawer" id="monitor-detail" aria-labelledby="monitor-detail-title">
